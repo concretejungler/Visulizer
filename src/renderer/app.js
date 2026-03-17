@@ -99,6 +99,8 @@ class App {
 
     this.controls.on('setting-change', (settings) => {
       this.uniformMapper.updateSettings(settings);
+      this.uniformMapper.setSmoothing(settings.attackDecay);
+      this.beatDetector.setThreshold(settings.beatThreshold);
       this.glRenderer.setResolutionScale(settings.resolutionScale);
       this.navigator.setSpeed(settings.zoomSpeed);
     });

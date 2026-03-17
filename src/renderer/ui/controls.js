@@ -159,6 +159,8 @@ export class Controls {
       palette: palette.colors,
       paletteSize: palette.colors.length,
       resolutionScale: parseFloat(el.resolutionScale.value) / 100,
+      attackDecay: parseFloat(el.sensitivityDecay.value) / 100,
+      beatThreshold: parseFloat(el.sensitivityBeat.value) / 100,
     };
   }
 
