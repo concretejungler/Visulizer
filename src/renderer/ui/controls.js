@@ -37,7 +37,12 @@ export class Controls {
       themeSelect: document.getElementById('theme-select'),
       cameraToggle: document.getElementById('camera-toggle'),
       cameraOpacity: document.getElementById('camera-opacity'),
+      cameraBlend: document.getElementById('camera-blend'),
       cameraFeed: document.getElementById('camera-feed'),
+      btnCameraTest: document.getElementById('btn-camera-test'),
+      cameraPreview: document.getElementById('camera-preview'),
+      cameraPreviewVideo: document.getElementById('camera-preview-video'),
+      cameraStatus: document.getElementById('camera-status'),
       btnMinimize: document.getElementById('btn-minimize'),
       btnMaximize: document.getElementById('btn-maximize'),
       btnClose: document.getElementById('btn-close'),
@@ -140,12 +145,20 @@ export class Controls {
       this.emit('theme-change', el.themeSelect.value);
     });
 
+    el.btnCameraTest.addEventListener('click', () => {
+      this.emit('camera-test');
+    });
+
     el.cameraToggle.addEventListener('change', () => {
       this.emit('camera-toggle', el.cameraToggle.checked);
     });
 
     el.cameraOpacity.addEventListener('input', () => {
       this.emit('camera-opacity', parseFloat(el.cameraOpacity.value) / 100);
+    });
+
+    el.cameraBlend.addEventListener('change', () => {
+      this.emit('camera-blend', el.cameraBlend.value);
     });
 
     el.btnMinimize.addEventListener('click', () => this.emit('minimize'));

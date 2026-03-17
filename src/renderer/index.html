@@ -64,11 +64,24 @@
       <!-- Camera -->
       <section class="control-section">
         <h3>CAMERA</h3>
-        <label class="toggle-label">
-          <input type="checkbox" id="camera-toggle"> Show Camera
+        <button id="btn-camera-test" class="source-btn">TEST CAMERA</button>
+        <div id="camera-preview" class="hidden">
+          <video id="camera-preview-video" autoplay playsinline muted></video>
+          <span id="camera-status">Camera OK</span>
+        </div>
+        <label class="toggle-label" style="margin-top:8px;">
+          <input type="checkbox" id="camera-toggle"> Show on Visualizer
         </label>
         <label>Opacity
           <input type="range" id="camera-opacity" min="5" max="100" value="30">
+        </label>
+        <label>Blend Mode
+          <select id="camera-blend">
+            <option value="screen">Screen (bright)</option>
+            <option value="lighten">Lighten</option>
+            <option value="overlay">Overlay</option>
+            <option value="normal">Normal</option>
+          </select>
         </label>
       </section>
 

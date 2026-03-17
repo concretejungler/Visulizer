@@ -110,35 +110,55 @@ class App {
       this.glRenderer.switchProgram(theme);
     });
 
+    this.controls.on('camera-test', async () => {
+      const preview = document.getElementById('camera-preview');
+      const previewVideo = document.getElementById('camera-preview-video');
+      const status = document.getElementById('camera-status');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        previewVideo.srcObject = stream;
+        preview.classList.remove('hidden');
+        status.textContent = 'Camera OK';
+        status.classList.remove('error');
+        // Store stream for reuse if user toggles overlay
+        this.cameraStream = stream;
+      } catch (e) {
+        preview.classList.remove('hidden');
+        status.textContent = 'Camera Error: ' + e.message;
+        status.classList.add('error');
+        console.error('Camera test failed:', e);
+      }
+    });
+
     this.controls.on('camera-toggle', async (enabled) => {
-      const canvas = document.getElementById('gl-canvas');
       const video = document.getElementById('camera-feed');
       if (enabled) {
         try {
-          this.cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+          // Reuse test stream or get new one
+          if (!this.cameraStream || !this.cameraStream.active) {
+            this.cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+          }
           video.srcObject = this.cameraStream;
           video.classList.add('active');
           video.style.opacity = '0.3';
-          canvas.style.background = 'transparent';
-          // Make WebGL canvas transparent so camera shows through
-          const gl = this.glRenderer.gl;
-          gl.clearColor(0, 0, 0, 0);
         } catch (e) {
           console.error('Camera access denied:', e);
         }
       } else {
-        if (this.cameraStream) {
-          this.cameraStream.getTracks().forEach(t => t.stop());
-          this.cameraStream = null;
-        }
         video.classList.remove('active');
         video.srcObject = null;
+        // Don't stop stream — keep preview alive
       }
     });
 
     this.controls.on('camera-opacity', (opacity) => {
       const video = document.getElementById('camera-feed');
       video.style.opacity = opacity.toString();
+    });
+
+    this.controls.on('camera-blend', (mode) => {
+      const video = document.getElementById('camera-feed');
+      video.style.mixBlendMode = mode;
     });
 
     this.controls.on('minimize', () => {
