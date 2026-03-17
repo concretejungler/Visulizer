@@ -11,9 +11,12 @@ export class GLRenderer {
       throw new Error('WebGL 2 not supported');
     }
 
-    this.program = null;
-    this.uniformLocations = {};
+    this.programs = {};
+    this.uniformCaches = {};
+    this.activeProgram = null;
+    this.activeProgramName = null;
     this.resolutionScale = 1.0;
+    this.quadBuffer = null;
 
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -21,10 +24,30 @@ export class GLRenderer {
 
   async init() {
     const vertSrc = await this.loadShader('gl/shaders/quad.vert');
-    const fragSrc = await this.loadShader('gl/shaders/mandelbrot.frag');
-    this.program = this.createProgram(vertSrc, fragSrc);
+
+    // Load all fragment shaders
+    const shaderNames = ['mandelbrot', 'pulse'];
+    for (const name of shaderNames) {
+      const fragSrc = await this.loadShader(`gl/shaders/${name}.frag`);
+      this.programs[name] = this.createProgram(vertSrc, fragSrc);
+      this.uniformCaches[name] = this.cacheUniformLocations(this.programs[name]);
+    }
+
     this.setupQuad();
-    this.cacheUniformLocations();
+    this.switchProgram('mandelbrot');
+  }
+
+  switchProgram(name) {
+    if (!this.programs[name]) return;
+    this.activeProgramName = name;
+    this.activeProgram = this.programs[name];
+    this.gl.useProgram(this.activeProgram);
+
+    // Re-bind quad vertex attribute for this program
+    const posLoc = this.gl.getAttribLocation(this.activeProgram, 'a_position');
+    this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.quadBuffer);
+    this.gl.enableVertexAttribArray(posLoc);
+    this.gl.vertexAttribPointer(posLoc, 2, this.gl.FLOAT, false, 0, 0);
   }
 
   async loadShader(path) {
@@ -74,17 +97,14 @@ export class GLRenderer {
       -1,  1,  1, -1,   1, 1
     ]);
 
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    this.quadBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-
-    const posLoc = gl.getAttribLocation(this.program, 'a_position');
-    gl.enableVertexAttribArray(posLoc);
-    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
   }
 
-  cacheUniformLocations() {
+  cacheUniformLocations(program) {
     const gl = this.gl;
+    const cache = {};
     const names = [
       'u_energy', 'u_spectralCentroid', 'u_onsetStrength',
       'u_center', 'u_zoom', 'u_rotation',
@@ -95,46 +115,49 @@ export class GLRenderer {
     ];
 
     for (const name of names) {
-      this.uniformLocations[name] = gl.getUniformLocation(this.program, name);
+      cache[name] = gl.getUniformLocation(program, name);
     }
 
     for (let i = 0; i < 7; i++) {
-      this.uniformLocations[`u_bands[${i}]`] = gl.getUniformLocation(this.program, `u_bands[${i}]`);
-      this.uniformLocations[`u_beatHold[${i}]`] = gl.getUniformLocation(this.program, `u_beatHold[${i}]`);
+      cache[`u_bands[${i}]`] = gl.getUniformLocation(program, `u_bands[${i}]`);
+      cache[`u_beatHold[${i}]`] = gl.getUniformLocation(program, `u_beatHold[${i}]`);
     }
     for (let i = 0; i < 8; i++) {
-      this.uniformLocations[`u_palette[${i}]`] = gl.getUniformLocation(this.program, `u_palette[${i}]`);
+      cache[`u_palette[${i}]`] = gl.getUniformLocation(program, `u_palette[${i}]`);
     }
+
+    return cache;
   }
 
   setUniforms(uniforms) {
     const gl = this.gl;
-    gl.useProgram(this.program);
+    const loc = this.uniformCaches[this.activeProgramName];
+    gl.useProgram(this.activeProgram);
 
-    gl.uniform1f(this.uniformLocations.u_energy, uniforms.energy);
-    gl.uniform1f(this.uniformLocations.u_spectralCentroid, uniforms.spectralCentroid);
-    gl.uniform1f(this.uniformLocations.u_onsetStrength, uniforms.onsetStrength);
-    gl.uniform2f(this.uniformLocations.u_center, uniforms.center[0], uniforms.center[1]);
-    gl.uniform1f(this.uniformLocations.u_zoom, uniforms.zoom);
-    gl.uniform1f(this.uniformLocations.u_rotation, uniforms.rotation);
-    gl.uniform1f(this.uniformLocations.u_iterMin, uniforms.iterMin);
-    gl.uniform1f(this.uniformLocations.u_iterMax, uniforms.iterMax);
-    gl.uniform1f(this.uniformLocations.u_escapeRadius, uniforms.escapeRadius);
-    gl.uniform1f(this.uniformLocations.u_time, uniforms.time);
-    gl.uniform2f(this.uniformLocations.u_resolution, this.canvas.width, this.canvas.height);
-    gl.uniform1i(this.uniformLocations.u_paletteSize, uniforms.paletteSize);
-    gl.uniform1f(this.uniformLocations.u_colorSpeed, uniforms.colorSpeed);
-    gl.uniform1f(this.uniformLocations.u_colorOffset, uniforms.colorOffset);
-    gl.uniform1f(this.uniformLocations.u_glowIntensity, uniforms.glowIntensity);
-    gl.uniform1f(this.uniformLocations.u_bgDarkness, uniforms.bgDarkness);
+    gl.uniform1f(loc.u_energy, uniforms.energy);
+    gl.uniform1f(loc.u_spectralCentroid, uniforms.spectralCentroid);
+    gl.uniform1f(loc.u_onsetStrength, uniforms.onsetStrength);
+    gl.uniform2f(loc.u_center, uniforms.center[0], uniforms.center[1]);
+    gl.uniform1f(loc.u_zoom, uniforms.zoom);
+    gl.uniform1f(loc.u_rotation, uniforms.rotation);
+    gl.uniform1f(loc.u_iterMin, uniforms.iterMin);
+    gl.uniform1f(loc.u_iterMax, uniforms.iterMax);
+    gl.uniform1f(loc.u_escapeRadius, uniforms.escapeRadius);
+    gl.uniform1f(loc.u_time, uniforms.time);
+    gl.uniform2f(loc.u_resolution, this.canvas.width, this.canvas.height);
+    gl.uniform1i(loc.u_paletteSize, uniforms.paletteSize);
+    gl.uniform1f(loc.u_colorSpeed, uniforms.colorSpeed);
+    gl.uniform1f(loc.u_colorOffset, uniforms.colorOffset);
+    gl.uniform1f(loc.u_glowIntensity, uniforms.glowIntensity);
+    gl.uniform1f(loc.u_bgDarkness, uniforms.bgDarkness);
 
     for (let i = 0; i < 7; i++) {
-      gl.uniform1f(this.uniformLocations[`u_bands[${i}]`], uniforms.bands[i]);
-      gl.uniform1f(this.uniformLocations[`u_beatHold[${i}]`], uniforms.beatHold[i]);
+      gl.uniform1f(loc[`u_bands[${i}]`], uniforms.bands[i]);
+      gl.uniform1f(loc[`u_beatHold[${i}]`], uniforms.beatHold[i]);
     }
     for (let i = 0; i < uniforms.paletteSize; i++) {
       const c = uniforms.palette[i];
-      gl.uniform3f(this.uniformLocations[`u_palette[${i}]`], c[0], c[1], c[2]);
+      gl.uniform3f(loc[`u_palette[${i}]`], c[0], c[1], c[2]);
     }
   }
 
@@ -153,5 +176,9 @@ export class GLRenderer {
   setResolutionScale(scale) {
     this.resolutionScale = scale;
     this.resize();
+  }
+
+  getAvailablePrograms() {
+    return Object.keys(this.programs);
   }
 }

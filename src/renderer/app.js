@@ -105,6 +105,10 @@ class App {
       this.navigator.setSpeed(settings.zoomSpeed);
     });
 
+    this.controls.on('theme-change', (theme) => {
+      this.glRenderer.switchProgram(theme);
+    });
+
     this.controls.on('minimize', () => {
       if (window.electronAPI?.minimize) window.electronAPI.minimize();
     });

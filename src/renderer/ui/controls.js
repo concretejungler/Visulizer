@@ -34,6 +34,7 @@ export class Controls {
       resolutionScale: document.getElementById('resolution-scale'),
       showFps: document.getElementById('show-fps'),
       fpsCounter: document.getElementById('fps-counter'),
+      themeSelect: document.getElementById('theme-select'),
       btnMinimize: document.getElementById('btn-minimize'),
       btnMaximize: document.getElementById('btn-maximize'),
       btnClose: document.getElementById('btn-close'),
@@ -130,6 +131,10 @@ export class Controls {
 
     el.paletteSelect.addEventListener('change', () => {
       this.emit('setting-change', this.getCurrentSettings());
+    });
+
+    el.themeSelect.addEventListener('change', () => {
+      this.emit('theme-change', el.themeSelect.value);
     });
 
     el.btnMinimize.addEventListener('click', () => this.emit('minimize'));
