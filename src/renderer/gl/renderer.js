@@ -3,7 +3,8 @@ export class GLRenderer {
     this.canvas = canvas;
     this.gl = canvas.getContext('webgl2', {
       antialias: false,
-      alpha: false,
+      alpha: true,
+      premultipliedAlpha: false,
       preserveDrawingBuffer: false
     });
 

@@ -35,6 +35,9 @@ export class Controls {
       showFps: document.getElementById('show-fps'),
       fpsCounter: document.getElementById('fps-counter'),
       themeSelect: document.getElementById('theme-select'),
+      cameraToggle: document.getElementById('camera-toggle'),
+      cameraOpacity: document.getElementById('camera-opacity'),
+      cameraFeed: document.getElementById('camera-feed'),
       btnMinimize: document.getElementById('btn-minimize'),
       btnMaximize: document.getElementById('btn-maximize'),
       btnClose: document.getElementById('btn-close'),
@@ -135,6 +138,14 @@ export class Controls {
 
     el.themeSelect.addEventListener('change', () => {
       this.emit('theme-change', el.themeSelect.value);
+    });
+
+    el.cameraToggle.addEventListener('change', () => {
+      this.emit('camera-toggle', el.cameraToggle.checked);
+    });
+
+    el.cameraOpacity.addEventListener('input', () => {
+      this.emit('camera-opacity', parseFloat(el.cameraOpacity.value) / 100);
     });
 
     el.btnMinimize.addEventListener('click', () => this.emit('minimize'));

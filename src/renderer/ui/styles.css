@@ -80,6 +80,24 @@ html, body {
   color: white;
 }
 
+/* Camera feed */
+#camera-feed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  opacity: 0;
+  display: none;
+  transform: scaleX(-1);
+}
+
+#camera-feed.active {
+  display: block;
+}
+
 /* Canvas */
 #gl-canvas {
   position: fixed;
@@ -355,6 +373,35 @@ input[type="checkbox"] {
   font-size: 10px;
   color: var(--accent-green);
   text-shadow: 0 0 4px var(--accent-green);
+}
+
+/* Playback row */
+.playback-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+/* Seek slider */
+.seek-slider {
+  width: 100%;
+  height: 6px !important;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.seek-slider::-webkit-slider-thumb {
+  width: 14px !important;
+  height: 14px !important;
+  background: var(--accent-magenta) !important;
+  box-shadow: 0 0 8px var(--accent-magenta) !important;
+}
+
+.seek-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  background: rgba(255, 0, 255, 0.2);
+  border-radius: 3px;
 }
 
 /* Utilities */

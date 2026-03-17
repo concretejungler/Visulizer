@@ -23,6 +23,7 @@ class App {
     this.fpsTime = 0;
     this.mouseDown = false;
     this.lastMouse = [0, 0];
+    this.cameraStream = null;
   }
 
   async init() {
@@ -107,6 +108,37 @@ class App {
 
     this.controls.on('theme-change', (theme) => {
       this.glRenderer.switchProgram(theme);
+    });
+
+    this.controls.on('camera-toggle', async (enabled) => {
+      const canvas = document.getElementById('gl-canvas');
+      const video = document.getElementById('camera-feed');
+      if (enabled) {
+        try {
+          this.cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+          video.srcObject = this.cameraStream;
+          video.classList.add('active');
+          video.style.opacity = '0.3';
+          canvas.style.background = 'transparent';
+          // Make WebGL canvas transparent so camera shows through
+          const gl = this.glRenderer.gl;
+          gl.clearColor(0, 0, 0, 0);
+        } catch (e) {
+          console.error('Camera access denied:', e);
+        }
+      } else {
+        if (this.cameraStream) {
+          this.cameraStream.getTracks().forEach(t => t.stop());
+          this.cameraStream = null;
+        }
+        video.classList.remove('active');
+        video.srcObject = null;
+      }
+    });
+
+    this.controls.on('camera-opacity', (opacity) => {
+      const video = document.getElementById('camera-feed');
+      video.style.opacity = opacity.toString();
     });
 
     this.controls.on('minimize', () => {

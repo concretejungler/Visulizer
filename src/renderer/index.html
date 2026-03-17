@@ -16,6 +16,9 @@
     </div>
   </div>
 
+  <!-- Camera overlay (behind canvas) -->
+  <video id="camera-feed" autoplay playsinline muted></video>
+
   <!-- WebGL canvas -->
   <canvas id="gl-canvas"></canvas>
 
@@ -47,13 +50,26 @@
           <button id="btn-browse">Browse...</button>
         </div>
         <div id="playback-controls" class="hidden">
-          <button id="btn-play-pause">&#x25B6;</button>
-          <input type="range" id="seek-bar" min="0" max="10000" value="0">
-          <span id="time-display">0:00 / 0:00</span>
+          <div class="playback-row">
+            <button id="btn-play-pause">&#x25B6;</button>
+            <span id="time-display">0:00 / 0:00</span>
+          </div>
+          <input type="range" id="seek-bar" min="0" max="10000" value="0" class="seek-slider">
         </div>
         <div class="volume-meter">
           <div id="volume-bar"></div>
         </div>
+      </section>
+
+      <!-- Camera -->
+      <section class="control-section">
+        <h3>CAMERA</h3>
+        <label class="toggle-label">
+          <input type="checkbox" id="camera-toggle"> Show Camera
+        </label>
+        <label>Opacity
+          <input type="range" id="camera-opacity" min="5" max="100" value="30">
+        </label>
       </section>
 
       <!-- Sensitivity -->
