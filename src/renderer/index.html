@@ -1,188 +1,126 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
   <title>Fractal Sound Visualizer</title>
-  <link rel="stylesheet" href="ui/styles.css" />
+  <link rel="stylesheet" href="ui/styles.css">
 </head>
 <body>
-
-  <!-- Custom Title Bar -->
-  <div id="title-bar">
-    <span id="title-text">FRACTAL VISUALIZER</span>
-    <div id="window-controls">
-      <button id="btn-minimize" onclick="window.electronAPI.minimize()">&#8722;</button>
-      <button id="btn-maximize" onclick="window.electronAPI.maximize()">&#9633;</button>
-      <button id="btn-close" onclick="window.electronAPI.close()">&#10005;</button>
+  <!-- Custom title bar -->
+  <div id="titlebar">
+    <span class="title">FRACTAL VISUALIZER</span>
+    <div class="titlebar-buttons">
+      <button id="btn-minimize">&#x2014;</button>
+      <button id="btn-maximize">&#x25A1;</button>
+      <button id="btn-close">&#x2715;</button>
     </div>
   </div>
 
-  <!-- Main Canvas -->
+  <!-- WebGL canvas -->
   <canvas id="gl-canvas"></canvas>
 
-  <!-- Panel Toggle Button -->
-  <button id="panel-toggle" title="Toggle Controls">&#9664;</button>
+  <!-- Control panel sidebar -->
+  <div id="control-panel" class="panel-open">
+    <button id="panel-toggle" title="Toggle Controls">&#x2630;</button>
 
-  <!-- Control Panel Sidebar -->
-  <aside id="control-panel">
-
-    <!-- AUDIO SOURCE -->
-    <section class="control-section" id="section-audio">
-      <h3>AUDIO SOURCE</h3>
-
-      <div class="source-buttons">
-        <button class="source-btn active" id="src-mic" data-source="mic">MIC</button>
-        <button class="source-btn" id="src-file" data-source="file">FILE</button>
-      </div>
-
-      <div id="drop-zone" class="drop-zone">
-        <span>Drop audio file here</span>
-      </div>
-
-      <button id="browse-btn">BROWSE FILE</button>
-
-      <div class="playback-controls">
-        <button id="play-pause-btn">&#9654;</button>
-        <input type="range" id="seek-bar" min="0" max="10000" value="0" />
-        <div id="time-display">0:00 / 0:00</div>
-      </div>
-
-      <div class="volume-meter-wrapper">
-        <label>LEVEL</label>
-        <div id="volume-meter">
-          <div id="volume-meter-bar"></div>
+    <div class="panel-content">
+      <!-- Audio Source -->
+      <section class="control-section">
+        <h3>AUDIO SOURCE</h3>
+        <div class="source-toggle">
+          <button id="btn-mic" class="source-btn active">MIC</button>
+          <button id="btn-file" class="source-btn">FILE</button>
         </div>
-      </div>
-    </section>
-
-    <!-- SENSITIVITY -->
-    <section class="control-section" id="section-sensitivity">
-      <h3>SENSITIVITY</h3>
-
-      <div class="slider-row">
-        <label for="master-sensitivity">MASTER</label>
-        <input type="range" id="master-sensitivity" min="0" max="100" value="50" />
-      </div>
-
-      <div class="slider-row">
-        <label for="attack-decay">ATTACK/DECAY</label>
-        <input type="range" id="attack-decay" min="0" max="100" value="50" />
-      </div>
-
-      <div class="slider-row">
-        <label for="beat-threshold">BEAT THRESHOLD</label>
-        <input type="range" id="beat-threshold" min="0" max="100" value="50" />
-      </div>
-
-      <details class="per-band-section">
-        <summary>PER-BAND</summary>
-        <div class="band-sliders">
-          <div class="slider-row">
-            <label for="band-0">SUB-BASS</label>
-            <input type="range" id="band-0" min="0" max="100" value="50" />
-          </div>
-          <div class="slider-row">
-            <label for="band-1">BASS</label>
-            <input type="range" id="band-1" min="0" max="100" value="50" />
-          </div>
-          <div class="slider-row">
-            <label for="band-2">LOW-MID</label>
-            <input type="range" id="band-2" min="0" max="100" value="50" />
-          </div>
-          <div class="slider-row">
-            <label for="band-3">MID</label>
-            <input type="range" id="band-3" min="0" max="100" value="50" />
-          </div>
-          <div class="slider-row">
-            <label for="band-4">HIGH-MID</label>
-            <input type="range" id="band-4" min="0" max="100" value="50" />
-          </div>
-          <div class="slider-row">
-            <label for="band-5">PRESENCE</label>
-            <input type="range" id="band-5" min="0" max="100" value="50" />
-          </div>
-          <div class="slider-row">
-            <label for="band-6">BRILLIANCE</label>
-            <input type="range" id="band-6" min="0" max="100" value="50" />
-          </div>
+        <div id="file-drop-zone" class="drop-zone">
+          <span>Drop audio file here</span>
+          <button id="btn-browse">Browse...</button>
         </div>
-      </details>
-    </section>
+        <div id="playback-controls" class="hidden">
+          <button id="btn-play-pause">&#x25B6;</button>
+          <input type="range" id="seek-bar" min="0" max="10000" value="0">
+          <span id="time-display">0:00 / 0:00</span>
+        </div>
+        <div class="volume-meter">
+          <div id="volume-bar"></div>
+        </div>
+      </section>
 
-    <!-- FRACTAL -->
-    <section class="control-section" id="section-fractal">
-      <h3>FRACTAL</h3>
+      <!-- Sensitivity -->
+      <section class="control-section">
+        <h3>SENSITIVITY</h3>
+        <label>Master
+          <input type="range" id="sensitivity-master" min="0" max="200" value="100">
+        </label>
+        <label>Attack/Decay
+          <input type="range" id="sensitivity-decay" min="1" max="100" value="50">
+        </label>
+        <label>Beat Threshold
+          <input type="range" id="sensitivity-beat" min="1" max="100" value="50">
+        </label>
+        <details class="band-details">
+          <summary>Per-Band</summary>
+          <label>Sub-Bass <input type="range" id="band-0" min="0" max="200" value="100"></label>
+          <label>Bass <input type="range" id="band-1" min="0" max="200" value="100"></label>
+          <label>Low-Mid <input type="range" id="band-2" min="0" max="200" value="100"></label>
+          <label>Mid <input type="range" id="band-3" min="0" max="200" value="100"></label>
+          <label>Upper-Mid <input type="range" id="band-4" min="0" max="200" value="100"></label>
+          <label>Presence <input type="range" id="band-5" min="0" max="200" value="100"></label>
+          <label>Brilliance <input type="range" id="band-6" min="0" max="200" value="100"></label>
+        </details>
+      </section>
 
-      <div class="slider-row">
-        <label for="min-iterations">MIN ITER</label>
-        <input type="range" id="min-iterations" min="1" max="256" value="32" />
-      </div>
+      <!-- Fractal -->
+      <section class="control-section">
+        <h3>FRACTAL</h3>
+        <label>Min Iterations
+          <input type="range" id="iter-min" min="10" max="200" value="50">
+        </label>
+        <label>Max Iterations
+          <input type="range" id="iter-max" min="100" max="1000" value="500">
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="auto-zoom" checked> Auto-Zoom
+        </label>
+        <label>Zoom Speed
+          <input type="range" id="zoom-speed" min="1" max="100" value="50">
+        </label>
+      </section>
 
-      <div class="slider-row">
-        <label for="max-iterations">MAX ITER</label>
-        <input type="range" id="max-iterations" min="1" max="512" value="128" />
-      </div>
+      <!-- Colors -->
+      <section class="control-section">
+        <h3>COLORS</h3>
+        <label>Palette
+          <select id="palette-select">
+            <option value="cyberpunk-shaman">Cyberpunk Shaman</option>
+            <option value="void-ritual">Void Ritual</option>
+            <option value="neon-ceremony">Neon Ceremony</option>
+            <option value="ember-spirit">Ember Spirit</option>
+          </select>
+        </label>
+        <label>Color Speed
+          <input type="range" id="color-speed" min="1" max="100" value="50">
+        </label>
+        <label>Glow Intensity
+          <input type="range" id="glow-intensity" min="0" max="100" value="50">
+        </label>
+        <label>Background
+          <input type="range" id="bg-darkness" min="0" max="100" value="80">
+        </label>
+      </section>
 
-      <div class="checkbox-row">
-        <label for="auto-zoom">AUTO-ZOOM</label>
-        <input type="checkbox" id="auto-zoom" />
-      </div>
-
-      <div class="slider-row">
-        <label for="zoom-speed">ZOOM SPEED</label>
-        <input type="range" id="zoom-speed" min="0" max="100" value="50" />
-      </div>
-    </section>
-
-    <!-- COLORS -->
-    <section class="control-section" id="section-colors">
-      <h3>COLORS</h3>
-
-      <div class="select-row">
-        <label for="palette-select">PALETTE</label>
-        <select id="palette-select">
-          <option value="cyberpunk-shaman">CYBERPUNK SHAMAN</option>
-          <option value="void-ritual">VOID RITUAL</option>
-          <option value="neon-ceremony">NEON CEREMONY</option>
-          <option value="ember-spirit">EMBER SPIRIT</option>
-        </select>
-      </div>
-
-      <div class="slider-row">
-        <label for="color-speed">COLOR SPEED</label>
-        <input type="range" id="color-speed" min="0" max="100" value="50" />
-      </div>
-
-      <div class="slider-row">
-        <label for="glow-intensity">GLOW INTENSITY</label>
-        <input type="range" id="glow-intensity" min="0" max="100" value="60" />
-      </div>
-
-      <div class="slider-row">
-        <label for="bg-darkness">BG DARKNESS</label>
-        <input type="range" id="bg-darkness" min="0" max="100" value="80" />
-      </div>
-    </section>
-
-    <!-- PERFORMANCE -->
-    <section class="control-section" id="section-performance">
-      <h3>PERFORMANCE</h3>
-
-      <div class="slider-row">
-        <label for="resolution-scale">RESOLUTION</label>
-        <input type="range" id="resolution-scale" min="25" max="200" value="100" />
-      </div>
-
-      <div class="checkbox-row">
-        <label for="show-fps">SHOW FPS</label>
-        <input type="checkbox" id="show-fps" checked />
-      </div>
-
-      <div id="fps-counter">-- FPS</div>
-    </section>
-
-  </aside>
+      <!-- Performance -->
+      <section class="control-section">
+        <h3>PERFORMANCE</h3>
+        <label>Resolution
+          <input type="range" id="resolution-scale" min="25" max="200" value="100">
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="show-fps"> Show FPS
+        </label>
+        <div id="fps-counter" class="hidden">FPS: 60</div>
+      </section>
+    </div>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>
