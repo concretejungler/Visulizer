@@ -1,0 +1,26 @@
+{
+  "name": "fractal-sound-visualizer",
+  "version": "1.0.0",
+  "description": "Real-time Mandelbrot fractal driven by audio input",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "build": {
+    "appId": "com.visualizer.fractal",
+    "productName": "Fractal Sound Visualizer",
+    "files": ["src/**/*"],
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^41.0.2",
+    "electron-builder": "^26.8.1"
+  }
+}
